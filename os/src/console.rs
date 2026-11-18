@@ -1,12 +1,13 @@
+use crate::sbi::console_putchar;
 use core::fmt::{self, Write};
-
-use crate::sys_write;
 
 struct Stdout;
 
 impl Write for Stdout {
     fn write_str(&mut self, s: &str) -> fmt::Result {
-        sys_write(1, s.as_bytes());
+        for c in s.chars() {
+            console_putchar(c as usize);
+        }
         Ok(())
     }
 }
