@@ -29,11 +29,18 @@ env:	(rustup target list | grep "riscv64gc-unknown-none-elf (installed)") || rus
 $(KERNEL_BIN): kernel
 	@$(OBJCOPY) $(KERNEL_ELF) --strip-all -O binary $@
 
-kernel:
+kernel: user
 	@cargo build --release
+
+user:
+	@cd ../user && make build
+
+test:
+	@echo "Testing user programs..."
 
 clean:
 	@cargo clean
+	@cd ../user && cargo clean
 
 disasm: kernel
 	@$(OBJDUMP) $(DISASM) $(KERNEL_ELF) | less
@@ -50,20 +57,10 @@ run: build
 	    -bios $(BOOTLOADER) \
 	    -device loader,file=$(KERNEL_BIN),addr=$(KERNEL_ENTRY_PA)
 
-# 演示模式：编译带 demo 特性的内核并直接运行
-demo:
-	@cargo build --release --features demo
-	@$(OBJCOPY) $(KERNEL_ELF) --strip-all -O binary $(KERNEL_BIN)
-	@qemu-system-riscv64 \
-	    -machine virt \
-	    -nographic \
-	    -bios $(BOOTLOADER) \
-	    -device loader,file=$(KERNEL_BIN),addr=$(KERNEL_ENTRY_PA)
-
 debug: build
 	@tmux new-session -d \
 	    "qemu-system-riscv64 -machine virt -nographic -bios $(BOOTLOADER) -device loader,file=$(KERNEL_BIN),addr=$(KERNEL_ENTRY_PA) -s -S" && \
 	    tmux split-window -h "riscv64-unknown-elf-gdb -ex 'file $(KERNEL_ELF)' -ex 'set arch riscv:rv64' -ex 'target remote localhost:1234'" && \
 	    tmux -2 attach-session -d
 
-.PHONY: build env kernel clean disasm disasm-vim run demo
+.PHONY: build env kernel user test clean disasm disasm-vim run debug
