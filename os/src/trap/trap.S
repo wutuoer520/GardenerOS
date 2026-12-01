@@ -44,9 +44,9 @@ __alltraps:
     call trap_handler
 
 __restore:
-    # case1: start running app by __restore
-    # case2: back to U after handling trap
-    mv sp, a0
+    # case1: 第一次进入用户态（由 __switch 跳到 __restore）
+    # case2: 处理完 trap 返回用户态
+    # 多道程序阶段：sp 已由 __switch 指向本任务的 TrapContext，不再需要 mv sp, a0
     # now sp->kernel stack(after allocated), sscratch->user stack
     # restore sstatus/sepc
     ld t0, 32*8(sp)
