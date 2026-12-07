@@ -11,7 +11,7 @@ pub fn get_time() -> usize {
     time::read()
 }
 
-/// 把下一次时钟中断安排在 1/100 秒之后
+/// 把下一次时钟中断安排在 1/TICKS_PER_SEC 秒之后（200Hz，即 5ms）
 pub fn set_next_trigger() {
     set_timer(get_time() + CLOCK_FREQ / TICKS_PER_SEC);
 }

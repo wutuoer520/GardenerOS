@@ -15,6 +15,8 @@ impl TrapContext {
         // riscv 0.10 的 set_spp 是模块级函数，直接改写 sstatus 寄存器
         unsafe {
             sstatus::set_spp(SPP::User);
+            // 置 SPIE，sret 之后 SIE=1，用户态才能收到时钟中断
+            sstatus::set_spie();
         }
         let mut cx = Self {
             x: [0; 32],
