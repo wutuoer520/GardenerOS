@@ -10,6 +10,7 @@ mod lang_items;
 mod loader;
 mod sbi;
 mod syscall;
+mod timer;
 mod task;
 mod trap;
 
