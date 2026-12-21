@@ -5,7 +5,7 @@ KERNEL_ELF := target/$(TARGET)/$(MODE)/os
 KERNEL_BIN := $(KERNEL_ELF).bin
 
 # BOARD
-SBI ?= opensbi
+SBI ?= rustsbi
 BOOTLOADER := ../bootloader/$(SBI).bin
 
 # KERNEL ENTRY
