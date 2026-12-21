@@ -37,6 +37,16 @@ _num_app:
         writeln!(f, r#"    .quad app_{}_start"#, i)?;
     }
     writeln!(f, r#"    .quad app_{}_end"#, apps.len() - 1)?;
+        writeln!(
+        f,
+        r#"
+    .section .data
+    .global _app_names
+_app_names:"#
+    )?;
+    for app in apps.iter() {
+        writeln!(f, r#"    .string "{}""#, app)?;
+    }
 
     for (idx, app) in apps.iter().enumerate() {
         println!("app_{}: {}", idx, app);
@@ -44,6 +54,7 @@ _num_app:
             f,
             r#"
     .section .data
+    .align 3
     .global app_{0}_start
     .global app_{0}_end
 app_{0}_start:
